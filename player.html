@@ -1,81 +1,67 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
-  <title>Blackstar Next Generation</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-    body{background:#f3f3f3;color:#111;min-height:100vh;display:flex;flex-direction:column}
-    header{display:flex;justify-content:space-between;align-items:center;padding:20px 60px}
-    .logo{text-decoration:none;color:#0f172a;font-size:18px;font-weight:bold}
-    .container{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:calc(100vh - 100px);padding:20px 12px}
-    .video-wrapper{width:720px;max-width:100%;background:#000;border-radius:10px;overflow:hidden}
-    video{width:100%;display:block;background:#000}
-    .ad-slot{width:min(720px,100%);min-height:90px;border:1px dashed #aaa;border-radius:8px;display:grid;place-items:center;color:#777;font-size:13px;text-align:center;padding:12px}
-    footer{text-align:center;padding:24px;font-size:13px;color:#666}
-    @media(max-width:768px){header{padding:14px 16px}.container{min-height:calc(100vh - 70px)}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Blackstar Next Generation</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif }
+body { background:#f3f3f3; color:#111; min-height:100vh; display:flex; flex-direction:column }
+header { padding:20px 6% }
+.logo { color:#0f172a; font-weight:bold; text-decoration:none }
+main { flex:1; width:min(760px,92%); margin:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px 0 }
+.video-wrapper { width:100%; background:#000; border-radius:10px; overflow:hidden }
+video { width:100%; display:block; background:#000 }
+#status { color:#666; font-size:14px; text-align:center }
+footer { text-align:center; padding:24px; color:#666; font-size:13px }
+</style>
 </head>
 <body>
-  <header><a href="./" class="logo">Blackstar Next Generation</a></header>
 
-  <main class="container" id="main">
-    <div class="video-wrapper">
-      <video id="video" controls playsinline preload="metadata" poster="">
-        Browser kamu tidak mendukung pemutar video HTML5.
-      </video>
-    </div>
+<header>
+<a href="./" class="logo">Blackstar Next Generation</a>
+</header>
 
-    <div class="ad-slot">
-      Area iklan. Tempelkan kode iklan resmi yang disediakan jaringan iklan,
-      sesuai kebijakan dan ketentuan usia pengunjung.
-    </div>
-    <p id="status" role="status"></p>
-  </main>
+<main>
+<div class="video-wrapper">
+<video id="video" controls playsinline preload="metadata">
+Browser tidak mendukung video HTML5.
+</video>
+</div>
+<p id="status">Memuat video...</p>
+</main>
 
-  <footer>Blackstar Next Generation</footer>
+<footer>Blackstar Next Generation</footer>
 
-  <script>
-    // Ganti dengan domain publik Cloudflare R2 milikmu.
-    const MEDIA_BASE = "https://YOUR-R2-CUSTOM-DOMAIN.example";
-    const params = new URLSearchParams(location.search);
-    const videoId = params.get("mov") || "";
-    const video = document.getElementById("video");
-    const status = document.getElementById("status");
+<script>
+const MEDIA_BASE = "https://GANTI-DENGAN-DOMAIN-CDN-KAMU";
 
-    if (!/^[a-zA-Z0-9_-]+$/.test(videoId)) {
-      document.getElementById("main").innerHTML =
-        "<h2>Kode video tidak valid atau tidak ditemukan.</h2>";
-    } else {
-      document.title = videoId + " — Blackstar";
-      video.poster = `${MEDIA_BASE}/thumbnails/${encodeURIComponent(videoId)}.jpg`;
+const params = new URLSearchParams(location.search);
+const videoId = params.get("mov") || "";
 
-      const sources = [
-        `${MEDIA_BASE}/videos/${encodeURIComponent(videoId)}.mp4`,
-        `${MEDIA_BASE}/videos/${encodeURIComponent(videoId)}.mov`
-      ];
-      let sourceIndex = 0;
+const video = document.getElementById("video");
+const status = document.getElementById("status");
 
-      function loadSource() {
-        video.src = sources[sourceIndex];
-        video.load();
-      }
+if (!/^[a-zA-Z0-9_-]+$/.test(videoId)) {
+  status.textContent = "Kode video tidak valid.";
+} else {
+  document.title = videoId + " — Blackstar";
 
-      video.addEventListener("error", () => {
-        sourceIndex += 1;
-        if (sourceIndex < sources.length) {
-          loadSource();
-        } else {
-          status.textContent = "Video tidak tersedia. Periksa file dan konfigurasi CDN.";
-        }
-      });
+  video.poster = `${MEDIA_BASE}/thumbnails/${encodeURIComponent(videoId)}.jpg`;
 
-      loadSource();
-    }
-  </script>
+  video.src = `${MEDIA_BASE}/videos/${encodeURIComponent(videoId)}.mp4`;
 
-  <!-- Histats: masukkan kembali kode pelacakan milikmu jika masih digunakan. -->
+  video.addEventListener("loadedmetadata", () => {
+    status.textContent = "Video siap diputar.";
+  });
+
+  video.addEventListener("error", () => {
+    status.textContent = "Video tidak tersedia. Periksa alamat CDN dan file video.";
+  });
+}
+</script>
+
 </body>
 </html>
