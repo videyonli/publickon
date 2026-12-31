@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,58 +7,64 @@
   <meta name="theme-color" content="#0f172a">
   <title>Blackstar Next Generation — Preview</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-    body{min-height:100vh;background:#f3f3f3;color:#111;display:flex;flex-direction:column}
-    header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center}
-    .logo{font-weight:700;color:#0f172a;text-decoration:none}
-    main{width:min(760px,92%);margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 0}
-    .preview{width:100%;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}
-    .preview img{width:100%;height:100%;object-fit:cover;display:block}
-    .play{position:absolute;border:0;border-radius:999px;background:#0f172a;color:white;padding:15px 30px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px #0006}
-    .play:hover{background:#263653}
-    .hint{color:#666;font-size:13px;text-align:center}
-    footer{text-align:center;padding:24px;color:#666;font-size:13px}
-    @media(max-width:600px){header{padding:16px}.play{padding:13px 25px}}
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif }
+    body { min-height:100vh; background:#f3f3f3; color:#111; display:flex; flex-direction:column }
+    header { padding:20px 6% }
+    .logo { font-weight:700; color:#0f172a; text-decoration:none }
+    main { width:min(760px,92%); margin:auto; display:flex; flex-direction:column; align-items:center; gap:18px; padding:28px 0 }
+    .preview { width:100%; aspect-ratio:16/9; background:#111; border-radius:12px; overflow:hidden; position:relative; display:grid; place-items:center }
+    .preview img { width:100%; height:100%; object-fit:cover; display:block }
+    .play { position:absolute; border:0; border-radius:999px; background:#0f172a; color:white; padding:15px 30px; font-size:16px; font-weight:700; cursor:pointer }
+    .play:disabled { opacity:.5; cursor:not-allowed }
+    .hint { color:#666; font-size:13px; text-align:center }
+    footer { text-align:center; padding:24px; color:#666; font-size:13px }
   </style>
 </head>
 <body>
-  <header><a class="logo" href="./">Blackstar Next Generation</a></header>
-  <main>
-    <section class="preview" aria-label="Video preview">
-      <img id="thumbnail" alt="Video thumbnail">
-      <button class="play" id="playButton" type="button">▶ PLAY</button>
-    </section>
-    <p class="hint" id="status">Preview video</p>
-  </main>
-  <footer>Blackstar Next Generation</footer>
+<header>
+  <a class="logo" href="./">Blackstar Next Generation</a>
+</header>
 
-  <script>
-    // Ubah ke domain publik Cloudflare R2 milikmu setelah dikonfigurasi.
-    const MEDIA_BASE = "https://cdn.slicedrv.com";
-    const params = new URLSearchParams(location.search);
-    const videoId = params.get("mov") || "";
+<main>
+  <section class="preview">
+    <img id="thumbnail" alt="Pratinjau video" hidden>
+    <button class="play" id="playButton" disabled>▶ PLAY</button>
+  </section>
+  <p class="hint" id="status">Memuat pratinjau...</p>
+</main>
 
-    const validId = /^[a-zA-Z0-9_-]+$/.test(videoId);
-    const thumbnail = document.getElementById("thumbnail");
-    const playButton = document.getElementById("playButton");
-    const status = document.getElementById("status");
+<footer>Blackstar Next Generation</footer>
 
-    if (!validId) {
-      playButton.disabled = true;
-      playButton.hidden = true;
-      status.textContent = "Video tidak ditemukan. Periksa kode video pada URL.";
-    } else {
-      document.title = videoId + " — Preview";
-      thumbnail.src = `${MEDIA_BASE}/thumbnails/${encodeURIComponent(videoId)}.jpg`;
-      thumbnail.onerror = () => {
-        thumbnail.removeAttribute("src");
-        status.textContent = "Thumbnail belum tersedia untuk kode video ini.";
-      };
-      playButton.addEventListener("click", () => {
-        // Navigasi yang jelas atas tindakan pengguna; kode yang sama diteruskan.
-        location.href = `player.html?mov=${encodeURIComponent(videoId)}`;
-      });
-    }
-  </script>
+<script>
+const MEDIA_BASE = "https://GANTI-DENGAN-DOMAIN-CDN-KAMU";
+
+const params = new URLSearchParams(location.search);
+const videoId = params.get("mov") || "";
+
+const thumbnail = document.getElementById("thumbnail");
+const playButton = document.getElementById("playButton");
+const status = document.getElementById("status");
+
+if (!/^[a-zA-Z0-9_-]+$/.test(videoId)) {
+  status.textContent = "Kode video tidak valid.";
+} else {
+  document.title = videoId + " — Preview";
+  thumbnail.src = `${MEDIA_BASE}/thumbnails/${encodeURIComponent(videoId)}.jpg`;
+
+  thumbnail.onload = () => {
+    thumbnail.hidden = false;
+    playButton.disabled = false;
+    status.textContent = "Pratinjau video tersedia.";
+  };
+
+  thumbnail.onerror = () => {
+    status.textContent = "Thumbnail belum tersedia.";
+  };
+
+  playButton.onclick = () => {
+    location.href = `player.html?mov=${encodeURIComponent(videoId)}`;
+  };
+}
+</script>
 </body>
 </html>
