@@ -1,70 +1,211 @@
-
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
-  <title>Blackstar Next Generation — Preview</title>
-  <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif }
-    body { min-height:100vh; background:#f3f3f3; color:#111; display:flex; flex-direction:column }
-    header { padding:20px 6% }
-    .logo { font-weight:700; color:#0f172a; text-decoration:none }
-    main { width:min(760px,92%); margin:auto; display:flex; flex-direction:column; align-items:center; gap:18px; padding:28px 0 }
-    .preview { width:100%; aspect-ratio:16/9; background:#111; border-radius:12px; overflow:hidden; position:relative; display:grid; place-items:center }
-    .preview img { width:100%; height:100%; object-fit:cover; display:block }
-    .play { position:absolute; border:0; border-radius:999px; background:#0f172a; color:white; padding:15px 30px; font-size:16px; font-weight:700; cursor:pointer }
-    .play:disabled { opacity:.5; cursor:not-allowed }
-    .hint { color:#666; font-size:13px; text-align:center }
-    footer { text-align:center; padding:24px; color:#666; font-size:13px }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Player</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+}
+
+.preview {
+  position: relative;
+  background: black;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.play-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 75px;
+  height: 75px;
+  border: 0;
+  border-radius: 50%;
+  background: #e50914;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+}
+</style>
 </head>
+
 <body>
-<header>
-  <a class="logo" href="./">Blackstar Next Generation</a>
-</header>
 
-<main>
-  <section class="preview">
-    <img id="thumbnail" alt="Pratinjau video" hidden>
-    <button class="play" id="playButton" disabled>▶ PLAY</button>
-  </section>
-  <p class="hint" id="status">Memuat pratinjau...</p>
-</main>
-
-<footer>Blackstar Next Generation</footer>
+<div class="container">
+  <div class="preview">
+    <video id="preview" muted playsinline preload="metadata"></video>
+    <button class="play-button" onclick="playVideo()">▶</button>
+  </div>
+</div>
 
 <script>
-const MEDIA_BASE = "https://GANTI-DENGAN-DOMAIN-CDN-KAMU";
+/* AMBIL ID VIDEO */
+const params = new URLSearchParams(window.location.search);
+const mov = params.get("mov");
 
-const params = new URLSearchParams(location.search);
-const videoId = params.get("mov") || "";
+if (!mov || !/^[a-zA-Z0-9_-]+$/.test(mov)) {
+  document.body.innerHTML =
+    "<p style='color:white;text-align:center'>ID video tidak valid.</p>";
+  throw new Error("ID video tidak valid");
+}
 
-const thumbnail = document.getElementById("thumbnail");
-const playButton = document.getElementById("playButton");
-const status = document.getElementById("status");
+/* URL VIDEO */
+const VIDEO_URL =
+  "https://cdn.slicedrv.com/" +
+  encodeURIComponent(mov) + ".mp4";
 
-if (!/^[a-zA-Z0-9_-]+$/.test(videoId)) {
-  status.textContent = "Kode video tidak valid.";
-} else {
-  document.title = videoId + " — Preview";
-  thumbnail.src = `${MEDIA_BASE}/thumbnails/${encodeURIComponent(videoId)}.jpg`;
+/* PREVIEW */
+const preview = document.getElementById("preview");
+preview.src = VIDEO_URL;
 
-  thumbnail.onload = () => {
-    thumbnail.hidden = false;
-    playButton.disabled = false;
-    status.textContent = "Pratinjau video tersedia.";
-  };
+preview.addEventListener("loadedmetadata", function() {
+  if (preview.duration > 1) {
+    preview.currentTime = 1;
+  }
+}, { once: true });
 
-  thumbnail.onerror = () => {
-    status.textContent = "Thumbnail belum tersedia.";
-  };
+/* BUKA PLAYER TAB BARU */
+function playVideo() {
 
-  playButton.onclick = () => {
-    location.href = `player.html?mov=${encodeURIComponent(videoId)}`;
-  };
+  const tab = window.open("about:blank", "_blank");
+
+  if (!tab) {
+    alert("Browser memblokir tab baru.");
+    return;
+  }
+
+  const doc = tab.document;
+  doc.open();
+
+  doc.write(`
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport"
+            content="width=device-width, initial-scale=1">
+      <title>Video Player</title>
+
+      <style>
+        * {
+          box-sizing: border-box;
+        }
+
+        html, body {
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          min-height: 100%;
+          background: #000;
+          font-family: Arial, sans-serif;
+        }
+
+        .video-container {
+          width: 100%;
+          margin: 0 auto;
+          background: #000;
+        }
+
+        video {
+          display: block;
+          width: 100%;
+          max-height: 85vh;
+          object-fit: contain;
+          background: #000;
+        }
+
+        .ad-container {
+          width: 100%;
+          min-height: 70px;
+          padding: 10px 0;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background: #111;
+          overflow: hidden;
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <!-- VIDEO -->
+      <div class="video-container">
+        <video
+          id="mainVideo"
+          controls
+          autoplay
+          muted
+          playsinline
+          preload="auto">
+          <source src="${VIDEO_URL}" type="video/mp4">
+          Browser tidak mendukung video ini.
+        </video>
+      </div>
+
+      <!-- IKLAN ADSTERRA DI BAWAH VIDEO -->
+      <div class="ad-container">
+        <script>
+          atOptions = {
+            'key': 'ca885a6eb22e521f9056a5099aadeb14',
+            'format': 'iframe',
+            'height': 50,
+            'width': 320,
+            'params': {}
+          };
+        <\/script>
+
+        <script src="https://muggyblocks.com/ca885a6eb22e521f9056a5099aadeb14/invoke.js"><\/script>
+      </div>
+
+      <script>
+        const video = document.getElementById("mainVideo");
+
+        video.muted = true;
+        video.autoplay = true;
+        video.playsInline = true;
+
+        video.load();
+
+        video.play().catch(function(error) {
+          console.log("Autoplay diblokir:", error);
+        });
+      <\/script>
+
+    </body>
+    </html>
+  `);
+
+  doc.close();
 }
 </script>
+
 </body>
 </html>
+```
