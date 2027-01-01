@@ -59,14 +59,19 @@ video {
 
 <div class="container">
   <div class="preview">
-    <video id="preview" muted playsinline preload="metadata"></video>
-    <button class="play-button" onclick="playVideo()">▶</button>
+    <video id="preview"
+      muted
+      playsinline
+      preload="metadata">
+    </video>
+
+    <button class="play-button"
+      onclick="playVideo()">▶</button>
   </div>
 </div>
 
 <script>
-/* AMBIL ID VIDEO */
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(location.search);
 const mov = params.get("mov");
 
 if (!mov || !/^[a-zA-Z0-9_-]+$/.test(mov)) {
@@ -75,13 +80,12 @@ if (!mov || !/^[a-zA-Z0-9_-]+$/.test(mov)) {
   throw new Error("ID video tidak valid");
 }
 
-/* URL VIDEO */
 const VIDEO_URL =
   "https://cdn.slicedrv.com/" +
   encodeURIComponent(mov) + ".mp4";
 
-/* PREVIEW */
 const preview = document.getElementById("preview");
+
 preview.src = VIDEO_URL;
 
 preview.addEventListener("loadedmetadata", function() {
@@ -90,10 +94,9 @@ preview.addEventListener("loadedmetadata", function() {
   }
 }, { once: true });
 
-/* BUKA PLAYER TAB BARU */
 function playVideo() {
 
-  const tab = window.open("about:blank", "_blank");
+  const tab = window.open("", "_blank");
 
   if (!tab) {
     alert("Browser memblokir tab baru.");
@@ -101,108 +104,115 @@ function playVideo() {
   }
 
   const doc = tab.document;
+
   doc.open();
 
   doc.write(`
-    <!DOCTYPE html>
-    <html lang="id">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport"
-            content="width=device-width, initial-scale=1">
-      <title>Video Player</title>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
 
-      <style>
-        * {
-          box-sizing: border-box;
-        }
+<title>Video Player</title>
 
-        html, body {
-          margin: 0;
-          padding: 0;
-          width: 100%;
-          min-height: 100%;
-          background: #000;
-          font-family: Arial, sans-serif;
-        }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-        .video-container {
-          width: 100%;
-          margin: 0 auto;
-          background: #000;
-        }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #000;
+  font-family: Arial, sans-serif;
+}
 
-        video {
-          display: block;
-          width: 100%;
-          max-height: 85vh;
-          object-fit: contain;
-          background: #000;
-        }
+.video-container {
+  width: 100%;
+  background: #000;
+}
 
-        .ad-container {
-          width: 100%;
-          min-height: 70px;
-          padding: 10px 0;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background: #111;
-          overflow: hidden;
-        }
-      </style>
-    </head>
+video {
+  display: block;
+  width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  background: #000;
+}
 
-    <body>
+.ad-container {
+  width: 100%;
+  min-height: 70px;
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111;
+  overflow: hidden;
+}
+</style>
+</head>
 
-      <!-- VIDEO -->
-      <div class="video-container">
-        <video
-          id="mainVideo"
-          controls
-          autoplay
-          muted
-          playsinline
-          preload="auto">
-          <source src="${VIDEO_URL}" type="video/mp4">
-          Browser tidak mendukung video ini.
-        </video>
-      </div>
+<body>
 
-      <!-- IKLAN ADSTERRA DI BAWAH VIDEO -->
-      <div class="ad-container">
-        <script>
-          atOptions = {
-            'key': 'ca885a6eb22e521f9056a5099aadeb14',
-            'format': 'iframe',
-            'height': 50,
-            'width': 320,
-            'params': {}
-          };
-        <\/script>
+<div class="video-container">
+  <video
+    id="mainVideo"
+    controls
+    autoplay
+    muted
+    playsinline
+    preload="auto">
 
-        <script src="https://muggyblocks.com/ca885a6eb22e521f9056a5099aadeb14/invoke.js"><\/script>
-      </div>
+    <source src="${VIDEO_URL}" type="video/mp4">
 
-      <script>
-        const video = document.getElementById("mainVideo");
+    Browser tidak mendukung video ini.
+  </video>
+</div>
 
-        video.muted = true;
-        video.autoplay = true;
-        video.playsInline = true;
+<div class="ad-container">
+  <div id="ad-slot"></div>
+</div>
 
-        video.load();
+<script>
+const video = document.getElementById("mainVideo");
 
-        video.play().catch(function(error) {
-          console.log("Autoplay diblokir:", error);
-        });
-      <\/script>
+video.play().catch(function(error) {
+  console.log("Autoplay diblokir:", error);
+});
+<\/script>
 
-    </body>
-    </html>
+</body>
+</html>
   `);
 
   doc.close();
+
+  // Muat skrip iklan setelah dokumen player selesai dibuat.
+  const adScript = tab.document.createElement("script");
+
+  adScript.textContent = `
+    atOptions = {
+      'key': 'e12ccfd28da633f28e4d21627911c865',
+      'format': 'iframe',
+      'height': 50,
+      'width': 320,
+      'params': {}
+    };
+  `;
+
+  tab.document.body.appendChild(adScript);
+
+  const invoke = tab.document.createElement("script");
+  invoke.src =
+    "https://muggyblocks.com/e12ccfd28da633f28e4d21627911c865/invoke.js";
+
+  tab.document.getElementById("ad-slot")
+    .appendChild(invoke);
 }
 </script>
 
